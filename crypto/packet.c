@@ -92,6 +92,9 @@ int WPACKET_sub_reserve_bytes__(WPACKET *pkt, size_t len,
     return 1;
 }
 
+/*@ assigns \nothing;
+    ensures lenbytes == 0 ==> \result == SIZE_MAX;
+*/
 static size_t maxmaxsize(size_t lenbytes)
 {
     if (lenbytes >= sizeof(size_t) || lenbytes == 0)
@@ -100,6 +103,23 @@ static size_t maxmaxsize(size_t lenbytes)
     return ((size_t)1 << (lenbytes * 8)) - 1 + lenbytes;
 }
 
+/*@ requires \valid(pkt);
+#ifdef PROOF_PUNYCODE_PACKET_SPEC
+    requires lenbytes == 0;
+#endif
+    terminates \true;
+    exits \false;
+#ifdef PROOF_PUNYCODE_PACKET_SPEC
+    assigns pkt->curr, pkt->written, pkt->subs;
+#endif
+    ensures \result == 0 || \result == 1;
+    ensures pkt->curr == 0 && pkt->written == 0;
+#ifdef PROOF_PUNYCODE_PACKET_SPEC
+    ensures \result == 1 ==>
+        \valid(pkt->subs) &&
+        pkt->subs->parent == \null;
+#endif
+*/
 static int wpacket_intern_init_len(WPACKET *pkt, size_t lenbytes)
 {
     unsigned char *lenchars;
@@ -109,6 +129,8 @@ static int wpacket_intern_init_len(WPACKET *pkt, size_t lenbytes)
 
     if ((pkt->subs = OPENSSL_zalloc(sizeof(*pkt->subs))) == NULL)
         return 0;
+    /* Admitted by proof/global/trust_base.txt */
+    /*@ admit zalloc_zeroes_sub: pkt->subs->parent == \null; */
 
     if (lenbytes == 0)
         return 1;
@@ -208,14 +230,43 @@ int WPACKET_set_flags(WPACKET *pkt, unsigned int flags)
 }
 
 /* Store the |value| of length |len| at location |data| */
+/*@ requires len > 0;
+    requires data == \null || \valid(data + (0 .. len - 1));
+    terminates \true;
+    exits \false;
+    assigns data[0 .. len - 1];
+    ensures \result == 0 || \result == 1;
+    ensures len == 1 && value <= 0xFF ==> \result == 1;
+    // (TODO: Add "ensures" for more len values in the future)
+*/
 static int put_value(unsigned char *data, uint64_t value, size_t len)
 {
     if (data == NULL)
         return 1;
 
+    /*@ loop invariant 0 <= len <= \at(len, Pre);
+        loop invariant data == \at(data, Pre) + len - 1;
+        loop invariant len == \at(len, Pre) ==>
+            value == \at(value, Pre);
+        loop invariant len < \at(len, Pre) && \at(value, Pre) <= 0xFF ==>
+            value == 0;
+        loop assigns data, len, value,
+            \at(data, Pre)[0 .. \at(len, Pre) - 1];
+        loop variant len;
+    */
     for (data += len - 1; len > 0; len--) {
         *data = (unsigned char)(value & 0xff);
         data--;
+        /*@ assert b1: (value >> 1) == value / 2; */
+        /*@ assert b2: (value >> 2) == (value >> 1) / 2; */
+        /*@ assert b3: (value >> 3) == (value >> 2) / 2; */
+        /*@ assert b4: (value >> 4) == (value >> 3) / 2; */
+        /*@ assert b5: (value >> 5) == (value >> 4) / 2; */
+        /*@ assert b6: (value >> 6) == (value >> 5) / 2; */
+        /*@ assert b7: (value >> 7) == (value >> 6) / 2; */
+        /*@ assert b8: (value >> 8) == (value >> 7) / 2; */
+        /*@ assert zd: value <= 0xFF ==> (value >> 7) / 2 == 0; */
+        /*@ assert z8: value <= 0xFF ==> (value >> 8) == 0; */
         value >>= 8;
     }
 
@@ -528,6 +579,12 @@ void WPACKET_cleanup(WPACKET *pkt)
 {
     WPACKET_SUB *sub, *parent;
 
+#ifdef PROOF_PUNYCODE_PACKET_SPEC
+    /*@ loop invariant sub == \null || (\valid(sub) && sub->parent == \null);
+        loop assigns sub, parent;
+        loop variant sub == \null ? 0 : 1;
+    */
+#endif
     for (sub = pkt->subs; sub != NULL; sub = parent) {
         parent = sub->parent;
         OPENSSL_free(sub);

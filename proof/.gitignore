@@ -1,0 +1,5 @@
+# Local proof cache
+**/.wp-cache-local/
+
+# COMMITTED proof cache
+#!**/wp-cache/  # NOT ignored

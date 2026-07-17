@@ -1,0 +1,5 @@
+[kernel] Parsing crypto/punycode.c (with preprocessing)
+[wp] 8 goals scheduled
+[wp] [annot:missing-spec] crypto/punycode.c:214: Warning:
+  Neither code nor specification for function OPENSSL_die,
+   generating default assigns from the prototype

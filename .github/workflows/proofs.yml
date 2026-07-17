@@ -1,0 +1,132 @@
+# Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+#
+# Licensed under the Apache License 2.0 (the "License").  You may not use
+# this file except in compliance with the License.  You can obtain a copy
+# in the file LICENSE in the source distribution or at
+# https://www.openssl.org/source/license.html
+
+# Runs proofs under proof/. See proof/README.md for more information.
+#
+# NON-BLOCKING BY DESIGN: A broken proof never blocks merge. It instead raises
+# a warning annotation on this job. The intent is to gain initial experience
+# running proofs in CI (and to shake out any flakiness) before making broken
+# proofs block merge of PRs or a release of OpenSSL.
+
+name: Formal verification
+
+on:
+  pull_request:
+    paths:
+      # Run when proof-covered files change
+      - 'crypto/packet.c'
+      - 'crypto/punycode.c'
+      - 'include/internal/common.h'  # .h has inline functions
+      - 'include/openssl/crypto.h.in'  # .h has ASSUMED-only contracts
+
+      # Run when proving infrastructure changes
+      - 'proof/**'
+      - '.github/workflows/proofs.yml'
+  schedule:
+    # Run daily, to catch unexpected toolchain/base-image rot even when nobody
+    # touches proved code.
+    - cron: '30 04 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    # Limit daily runs to canonical repo only.
+    # Allow PR and manual runs on forks so contributors get proof feedback.
+    if: github.event_name != 'schedule' || github.repository == 'openssl/openssl'
+    name: Proofs
+    runs-on: ubuntu-latest
+    # Non-blocking: A failed proof must not block a PR merge.
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Shellcheck proof scripts
+        run: shellcheck proof/*.sh proof/*/*.sh
+
+      - name: Perlcritic proof scripts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libperl-critic-perl
+          perlcritic -2 --profile proof/.perlcriticrc proof/shared/*.pl proof/shared/test/*.t
+
+      - name: Test shared proof helpers
+        run: ./proof/run_proofs.sh --test
+
+      # Optimize buildx --load to take 0s instead of 130-180s per run
+      - name: Enable Docker containerd image store (fast buildx --load)
+        run: |
+          set -eux
+
+          # Configure Docker to use containerd image store
+          sudo mkdir -p /etc/docker
+          echo '{"features":{"containerd-snapshotter":true}}' \
+            | sudo tee /etc/docker/daemon.json
+
+          # Restart Docker, with timeout of 30 seconds
+          sudo systemctl restart docker
+          for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 1; done
+
+          # Print image store, which should be containerd
+          docker info --format 'image store driver: {{json .DriverStatus}}'
+
+      # Install Docker buildx builder, which supports export/import of the
+      # local build cache to the GitHub Actions (gha) cache
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # NOTE: The daily run of this job keeps the GHA cache of this image warm.
+      #       Otherwise the image would expire from cache every 7 days.
+      # NOTE: Spends ~1m40s in the step
+      #       "#9 exporting to oci image format / sending tarball".
+      #       Slowdown could be eliminated by publishing the build image to
+      #       GHCR but would require a complex implementation.
+      - name: Build proof toolchain image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: proof/shared/docker
+          file: proof/shared/docker/Dockerfile
+          load: true
+          tags: openssl-proof-tools
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run proofs
+        run: |
+          set -o pipefail
+          ./proof/run_proofs.sh --load --no-build \
+            --report-file "$RUNNER_TEMP/wp-report.md" \
+            2>&1 | tee "$RUNNER_TEMP/wp-proofs.log"
+
+      - name: Record result
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/wp-report.md" ]; then
+            cat "$RUNNER_TEMP/wp-report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=WP proof run aborted::The proof run failed before producing a report. See the job log."
+            echo '## ❌ Proof run aborted before producing a report' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Attach full log on failure
+        if: failure()
+        run: |
+          {
+            echo '';
+            echo '<details><summary>Full proof log</summary>';
+            echo '';
+            echo '```';
+            cat "$RUNNER_TEMP/wp-proofs.log";
+            echo '```';
+            echo '';
+            echo '</details>';
+          } >> "$GITHUB_STEP_SUMMARY"

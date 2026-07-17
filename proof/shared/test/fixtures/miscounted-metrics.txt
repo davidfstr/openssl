@@ -1,0 +1,7 @@
+[metrics] Defined functions (7)
+  =====================
+   adapt (1 call); codepoint2utf8 (1 call);
+
+  Specified-only functions (4)
+  ============================
+   WPACKET_cleanup (1 call);

@@ -359,6 +359,21 @@ void CRYPTO_get_mem_functions(CRYPTO_malloc_fn *malloc_fn,
     CRYPTO_free_fn *free_fn);
 
 OSSL_CRYPTO_ALLOC void *CRYPTO_malloc(size_t num, const char *file, int line);
+/* NOTE: Following contract is ASSUMED. Unchecked against its body in mem.c */
+/*@ terminates \true;
+    exits \false;
+    // NOTE: Frama-C WP proofs do not yet support & ignore: allocates
+    allocates \result;
+    assigns \result \from num;
+    // NOTE: Frama-C WP proofs do not yet support & ignore: \fresh
+    ensures \result == \null || \fresh(\result, num);
+    // NOTE: Frama-C WP proofs do not yet support & ignore: \freeable
+    ensures \result != \null ==> \freeable(\result);
+    ensures \result != \null ==>
+        \valid((char *)\result + (0 .. num - 1));
+    ensures \result != \null ==>
+        \forall integer i; 0 <= i < num ==> ((char *)\result)[i] == 0;
+*/
 OSSL_CRYPTO_ALLOC void *CRYPTO_zalloc(size_t num, const char *file, int line);
 OSSL_CRYPTO_ALLOC void *CRYPTO_malloc_array(size_t num, size_t size,
     const char *file, int line);
@@ -373,6 +388,19 @@ OSSL_CRYPTO_ALLOC void *CRYPTO_aligned_alloc_array(size_t num, size_t size,
 void *CRYPTO_memdup(const void *str, size_t siz, const char *file, int line);
 char *CRYPTO_strdup(const char *str, const char *file, int line);
 char *CRYPTO_strndup(const char *str, size_t s, const char *file, int line);
+/* NOTE: Following contract is ASSUMED. Unchecked against its body in mem.c */
+/*@ // NOTE: Frama-C WP proofs do not yet support & \false-ify: \freeable
+    //       Unsound to enable for WP: marks even correct frees as unsafe.
+    //       RECOMMENDED to enable for Frama-C Eva, if used by future proofs.
+    //requires ptr == \null || \freeable(ptr);
+    terminates \true;
+    exits \false;
+    assigns \nothing;
+    // NOTE: Frama-C WP proofs do not yet support & ignore: frees
+    frees ptr;
+    // NOTE: Frama-C WP proofs do not yet support & ignore: \allocable
+    ensures ptr != \null ==> \allocable(ptr);
+*/
 void CRYPTO_free(void *ptr, const char *file, int line);
 void CRYPTO_clear_free(void *ptr, size_t num, const char *file, int line);
 void *CRYPTO_realloc(void *addr, size_t num, const char *file, int line);
@@ -450,6 +478,11 @@ OSSL_DEPRECATEDIN_3_0 int CRYPTO_mem_leaks(BIO *bio);
 #endif /* OPENSSL_NO_CRYPTO_MDEBUG */
 
 /* die if we have to */
+/*@ terminates \false;
+    assigns \nothing;
+    ensures \false;
+    exits \true;
+*/
 ossl_noreturn void OPENSSL_die(const char *assertion, const char *file, int line);
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
 #define OpenSSLDie(f, l, a) OPENSSL_die((a), (f), (l))
@@ -457,6 +490,9 @@ ossl_noreturn void OPENSSL_die(const char *assertion, const char *file, int line
 #define OPENSSL_assert(e) \
     (void)((e) ? 0 : (OPENSSL_die("assertion failed: " #e, OPENSSL_FILE, OPENSSL_LINE), 1))
 
+/*@ assigns \nothing;
+    ensures \result == 0 || \result == 1;
+*/
 int OPENSSL_isservice(void);
 
 void OPENSSL_init(void);

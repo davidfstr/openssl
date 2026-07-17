@@ -1,0 +1,5 @@
+[metrics] Renamed-in-some-future-version functions (7)
+  =====================
+   adapt (1 call); codepoint2utf8 (1 call); digit_decoded (1 call);
+   is_basic (1 call); ossl_a2ulabel (0 call); ossl_assert_int (1 call);
+   ossl_punycode_decode (1 call);
