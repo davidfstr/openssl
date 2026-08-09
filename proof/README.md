@@ -4,6 +4,9 @@ Machine-checked proofs about OpenSSL source code, run in CI against a pinned
 toolchain. Proves the absence of memory safety issues, non-termination, and
 undefined behavior in proof-covered code.
 
+
+## Directory Layout
+
 ```
 proof/
   run_proofs.sh        entrypoint: runs every proof in the pinned container
@@ -21,7 +24,8 @@ proof/
     wp-cache/          committed WP proof cache (CI --load replays it; see below)
 ```
 
-## Running
+
+## Running Proofs
 
 `run_proofs.sh` has three proof workflows that differ only in how they use the
 committed proof cache:
@@ -66,6 +70,7 @@ optionally additional provers installed and on `PATH`:
 proof/run_proofs.sh punycode --no-docker
 ```
 
+
 ## Troubleshooting
 
 If you make structural changes to proof-covered C code - which contains inline
@@ -73,7 +78,7 @@ ACSL comments that look like `/*@ ... */` - then the embedded proof may fail
 and require updates to pass again. It is also possible that the proof may
 continue to pass but the proof cache becomes stale.
 
-### Stale proof cache
+### Stale Proof Cache
 
 If CI or a local run of `proof/run_proofs.sh` says `⚠️ Committed cache stale`,
 then you need to run:
@@ -88,7 +93,7 @@ git commit -m "proof/$PROOF_NAME: Update proof cache"
 Until the proof cache is updated, proof runs in CI may take longer to complete
 and may report false failures (due to live proving timeouts).
 
-### Proof failures
+### Proof Failures
 
 If CI or a local run of `proof/run_proofs.sh` says `❌ Proofs FAILED`,
 then it's your lucky day to learn about formal verification. 🙂
@@ -98,11 +103,22 @@ Read the §"Introduction to WP Proofs" section below to get started learning
 about the `/*@ ... */` ACSL comments in proof-covered code, so that you can
 debug failures related to the proof obligations created by ACSL statements.
 
+> TODO: Provide specific examples of common types of proof failures introduced
+> by modifying existing code, once there is some experience to determine what
+> those common failure types are.
+
 ### Contact
 
 If a change you are making breaks a proof in CI and you cannot work out how to
 fix the annotations, contact **David Foster** (@davidfstr, david AT dafoster DOT net)
 for assistance.
+
+
+## Writing New Proofs
+
+> TODO: Write a tutorial showing how to systematically write new Frama-C WP
+> proofs from scratch on existing code.
+
 
 ## Appendix: Introduction to WP Proofs
 
@@ -164,10 +180,6 @@ if (w > maxint / (base - t))
     return 0;
 /*@ assert w * (base - t) <= maxint; */
 ```
-
-> TODO: Provide specific examples of common types of proof failures introduced
-> by modifying existing code, once there is some experience to determine what
-> those common failure types are.
 
 For more information about ACSL comments, see:
 
