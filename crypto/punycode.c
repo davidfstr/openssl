@@ -117,9 +117,6 @@ static ossl_inline int digit_decoded(const unsigned char a)
  * - "a-" -> U"a"               (only ASCII codepoints)
  * - "Mnchen-3ya" -> U"München" (1 non-ASCII codepoint; rest are ASCII)
  * - "mxacd" -> U"αβγ"          (all non-ASCII codepoints)
- *
- * Special preconditions:
- * - The caller MUST ensure (*pout_length < UINT_MAX) to avoid a divide-by-zero.
  */
 /*-
  * Pseudocode:
@@ -157,7 +154,6 @@ static ossl_inline int digit_decoded(const unsigned char a)
     requires \valid_read(pEncoded + (0 .. enc_len - 1));
     requires \valid(pout_length);
     requires *pout_length >= 0;
-    requires *pout_length < UINT_MAX;
     requires \valid(pDecoded + (0 .. *pout_length - 1));
     requires \separated(pout_length, pDecoded + (0 .. *pout_length - 1));
     assigns *pout_length, pDecoded[0 .. *pout_length - 1];
@@ -230,6 +226,7 @@ int ossl_punycode_decode(const char *pEncoded, const size_t enc_len,
     /* Insert each decoded non-ASCII codepoint into output buffer */
     /*@ loop invariant processed_in <= loop <= enc_len;
         loop invariant (written_out == 0) || (0 <= written_out <= max_out);
+        loop invariant written_out <= loop;
         loop assigns loop, i, bias, n, pDecoded[0 .. max_out - 1], written_out;
         loop variant enc_len - loop;
     */

@@ -23,7 +23,10 @@
         - WPACKET_cleanup
 - CALLER OBLIGATIONS
     - ossl_punycode_decode:
-        - *pout_length < UINT_MAX to avoid a divide-by-zero.
+        - pEncoded[0 .. enc_len-1] is readable
+        - pout_length != NULL and is valid
+        - pDecoded[0 .. *pout_length-1] is valid
+        - pDecoded does not overlap pout_length
     - ossl_a2ulabel:
         - strlen(in) <= PTRDIFF_MAX
         - out != NULL
