@@ -23,9 +23,6 @@ Proofs may also be backfilled for existing code to identify latent bugs to fix:
   written at the same time as Punycode's initial implementation, the
   2 memory safety CVEs (CVE-2022-3602 and CVE-2022-3786) later filed on that
   code would have been caught immediately, before shipping to users.
-    - Additionally that proof identifies 1 previously-undiscovered input condition
-      (`*pout_length == UINT_MAX` in `ossl_punycode_decode`) that causes the parser
-      to crash with a divide-by-zero rather than return an error result.
 - The author recommends prioritizing incrementally add proof coverage to all
   code that handles attacker-controlled inputs: See §"Proof Coverage Roadmap"
   for more details.
@@ -295,7 +292,10 @@ caller obligations, reproduced below.
     - ...
 - CALLER OBLIGATIONS
     - ossl_punycode_decode:
-        - *pout_length < UINT_MAX to avoid a divide-by-zero.
+        - pEncoded[0 .. enc_len-1] is readable
+        - pout_length != NULL and is valid
+        - pDecoded[0 .. *pout_length-1] is valid
+        - pDecoded does not overlap pout_length
     - ossl_a2ulabel:
         - strlen(in) <= PTRDIFF_MAX
         - out != NULL
