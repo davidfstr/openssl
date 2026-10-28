@@ -38,3 +38,9 @@ RUN set -eux; \
     opam exec -- frama-c -version | grep -q "^${FRAMAC_VER}"; \
     opam exec -- why3 --version | grep -q "version ${WHY3_VER}"; \
     opam exec -- frama-c -wp-detect | grep -qF "[Alt-Ergo:${ALTERGO_VER}]"
+
+# Pick up the fixed ca-certificates (emSign ECC Root CA - G3 removal) without
+# re-pinning the base. Last layer, so the toolchain layers above stay cached.
+RUN sudo apt-get update -qq && \
+    sudo apt-get install -y --no-install-recommends --only-upgrade ca-certificates && \
+    sudo rm -rf /var/lib/apt/lists/*
