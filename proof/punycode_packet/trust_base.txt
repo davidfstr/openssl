@@ -1,0 +1,30 @@
+- PROVED: The WPACKET entrypoints called by punycode.c:
+    - WPACKET_init_static_len
+    - WPACKET_memcpy
+    - WPACKET_put_bytes__ (via WPACKET_put_bytes_u8)
+    - WPACKET_cleanup
+- TRUST BASE (ASSUMED only):
+    - CRYPTO_zalloc -- Returns NULL or a zero-allocated fresh memory block
+    - CRYPTO_free -- Frees the provided memory block
+        - NOT: DOUBLE-FREE, USE-AFTER-FREE, or FREE-OF-NON-HEAP-POINTER.
+          This proof does not claim these bug classes are absent.
+          All are undetectable by WP, as a known limitation of WP itself:
+          It does not support the ACSL allocation predicates
+          (\freeable, \allocable, \fresh, \dangling) or the `frees` clause,
+          even if you change the memory model.
+            - Freed memory is instead modelled (unsoundly) as retaining its
+              validity and contents.
+            - Catching these bugs requires using Frama-C Eva,
+              in addition to the current Frama-C WP usage.
+    - MEMORY_MODEL Typed+cast -- Assumes pointer casts preserve layout.
+      Every cast relied on here is char* <-> unsigned char*.
+    - C standard library contracts provided by Frama-C:
+        - memcpy
+- TRUST BASE (assumed here, CHECKED externally):
+    - Proved in proof/cryptlib/,
+      with trust base proof/cryptlib/trust_base.txt
+        - OPENSSL_die
+    - BUF_MEM_grow -- Never called in a punycode context.
+      CHECKED by `requires \false`.
+- CALLER OBLIGATIONS
+    - No special caller obligations

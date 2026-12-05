@@ -1,0 +1,17 @@
+- PROVED: All public functions:
+    - OPENSSL_die
+    - OPENSSL_isservice
+    - OPENSSL_showfatal
+        - Only the non-Windows stdio-enabled body.
+        - NOT: The Windows body, with its truncating _vsntprintf into a
+          fixed TCHAR buf[256], its in-loop alloca, and its %s/%S rewriting.
+        - NOT: VARIADIC ARGUMENTS. A format/argument mismatch at any
+          OPENSSL_showfatal call site is undetectable by this proof.
+- TRUST BASE (ASSUMED only):
+    - C standard library contracts provided by Frama-C:
+        - abort
+        - vfprintf
+- TRUST BASE (assumed here, CHECKED externally):
+    - No externally checked functions
+- CALLER OBLIGATIONS
+    - No special caller obligations

@@ -1,0 +1,35 @@
+- PROVED: All public functions:
+    - ossl_a2ulabel
+    - ossl_punycode_decode
+- TRUST BASE (ASSUMED only):
+    - WP_EXTRA_FLAGS -instantiate:
+      A libc memmove of 4*n bytes behaves as an element-wise move of n uint32s
+    - MEMORY_MODEL Typed+cast -- Assumes pointer casts preserve layout.
+      Every cast relied on here is char* <-> unsigned char*.
+    - C standard library contracts provided by Frama-C:
+        - memmove
+        - strchr
+        - strlen
+        - strncmp
+- TRUST BASE (assumed here, CHECKED externally):
+    - Proved in proof/cryptlib/,
+      with trust base proof/cryptlib/trust_base.txt
+        - OPENSSL_die
+    - Proved in proof/punycode_packet/,
+      with trust base proof/punycode_packet/trust_base.txt
+        - WPACKET_init_static_len
+        - WPACKET_memcpy
+        - WPACKET_put_bytes__ (via WPACKET_put_bytes_u8)
+        - WPACKET_cleanup
+- CALLER OBLIGATIONS
+    - ossl_punycode_decode:
+        - pEncoded[0 .. enc_len-1] is readable
+        - pout_length != NULL and is valid
+        - pDecoded[0 .. *pout_length-1] is valid
+        - pDecoded does not overlap pout_length
+    - ossl_a2ulabel:
+        - strlen(in) <= PTRDIFF_MAX
+        - out != NULL
+        - outlen > 0
+        - out[0 .. outlen-1] is valid
+        - out does not overlap in

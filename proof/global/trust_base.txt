@@ -1,0 +1,4 @@
+- TRUST BASE (ASSUMED only):
+    - The memory representation of a NULL pointer is 0 on all OpenSSL-supported
+      architectures. Therefore a zero-init or memset-0 of a structure containing
+      pointers is guaranteed to set all those pointers to NULL.

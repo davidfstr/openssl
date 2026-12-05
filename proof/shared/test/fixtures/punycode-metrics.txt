@@ -1,0 +1,118 @@
+[kernel] Parsing crypto/punycode.c (with preprocessing)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:268: Warning: 
+  implicit conversion between incompatible function types:
+  void (*)(void *)
+  and
+  void (*)(char *a)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:268: Warning: 
+  implicit conversion between incompatible function types:
+  void *(*)(void const *)
+  and
+  char *(*)(char const *a)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:268: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(void const *, void const *)
+  and
+  int (*)(char const * const *a, char const * const *b)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:268: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(char const * const *a, char const * const *b)
+  and
+  int (*)(void const *, void const *)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:268: Warning: 
+  implicit conversion between incompatible function types:
+  char *(*)(char const *a)
+  and
+  void *(*)(void const *)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:268: Warning: 
+  implicit conversion between incompatible function types:
+  void (*)(char *a)
+  and
+  void (*)(void *)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:294: Warning: 
+  implicit conversion between incompatible function types:
+  void (*)(void *)
+  and
+  void (*)(char *a)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:294: Warning: 
+  implicit conversion between incompatible function types:
+  void *(*)(void const *)
+  and
+  char *(*)(char const *a)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:294: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(void const *, void const *)
+  and
+  int (*)(char const * const *a, char const * const *b)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:294: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(char const * const *a, char const * const *b)
+  and
+  int (*)(void const *, void const *)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:294: Warning: 
+  implicit conversion between incompatible function types:
+  char *(*)(char const *a)
+  and
+  void *(*)(void const *)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:294: Warning: 
+  implicit conversion between incompatible function types:
+  void (*)(char *a)
+  and
+  void (*)(void *)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:330: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(void const *, void const *)
+  and
+  int (*)(void const * const *a, void const * const *b)
+[kernel:typing:incompatible-types-call] include/openssl/safestack.h:330: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(void const * const *a, void const * const *b)
+  and
+  int (*)(void const *, void const *)
+[kernel:typing:incompatible-types-call] include/openssl/crypto.h:223: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(void const *, void const *)
+  and
+  int (*)(void const * const *a, void const * const *b)
+[kernel:typing:incompatible-types-call] include/openssl/crypto.h:223: Warning: 
+  implicit conversion between incompatible function types:
+  int (*)(void const * const *a, void const * const *b)
+  and
+  int (*)(void const *, void const *)
+[metrics] Defined functions (7)
+  =====================
+   adapt (1 call); codepoint2utf8 (1 call); digit_decoded (1 call);
+   is_basic (1 call); ossl_a2ulabel (0 call); ossl_assert_int (1 call);
+   ossl_punycode_decode (1 call); 
+  
+  Specified-only functions (4)
+  ============================
+   WPACKET_cleanup (1 call); WPACKET_init_static_len (1 call);
+   WPACKET_memcpy (2 calls); WPACKET_put_bytes__ (2 calls); 
+  
+  Undefined and unspecified functions (1)
+  =======================================
+   OPENSSL_die (1 call); 
+  
+  'Extern' global variables (0)
+  =============================
+   
+  
+  Potential entry points (1)
+  ==========================
+   ossl_a2ulabel; 
+  
+  Global metrics
+  ============== 
+  Sloc = 266
+  Decision point = 46
+  Global variables = 9
+  If = 46
+  Loop = 7
+  Goto = 24
+  Assignment = 112
+  Exit point = 7
+  Function = 12
+  Function call = 16
+  Pointer dereferencing = 31
+  Cyclomatic complexity = 53

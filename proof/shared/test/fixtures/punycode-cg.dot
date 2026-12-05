@@ -1,0 +1,74 @@
+digraph G {
+  ratio=0.500000;
+  "UV ossl_punycode_decode (7944)" [color="#301058",
+                                    label="ossl_punycode_decode",
+                                    shape=diamond, style="bold", ];
+  "UV WPACKET_put_bytes__ (7827)" [color="#10F098",
+                                   label="WPACKET_put_bytes__",
+                                   shape=diamond, style="dotted", ];
+  "UV ossl_a2ulabel (7955)" [color="#30D098", label="ossl_a2ulabel",
+                             shape=diamond, style="bold", ];
+  "UV WPACKET_memcpy (7844)" [color="#D03018", label="WPACKET_memcpy",
+                              shape=diamond, style="dotted", ];
+  "UV strchr (425)" [color="#6020C0", label="strchr", shape=diamond,
+                     style="dotted", ];
+  "UV WPACKET_init_static_len (7730)" [color="#50D018",
+                                       label="WPACKET_init_static_len",
+                                       shape=diamond, style="dotted", ];
+  "UV ossl_assert_int (10693)" [color="#B028A0", label="ossl_assert_int",
+                                shape=diamond, style="bold", ];
+  "UV OPENSSL_die (4294)" [color="#B028A0", label="OPENSSL_die",
+                           style="dotted", ];
+  "UV memmove (336)" [color="#301058", label="memmove", style="dotted", ];
+  "UV adapt (10706)" [color="#301058", label="adapt", style="bold", ];
+  "UV is_basic (10707)" [color="#301058", label="is_basic", style="bold", ];
+  "UV digit_decoded (10708)" [color="#301058", label="digit_decoded",
+                              style="bold", ];
+  "UV codepoint2utf8 (10709)" [color="#B068A0", label="codepoint2utf8",
+                               shape=diamond, style="bold", ];
+  "UV WPACKET_cleanup (7895)" [color="#90F0B8", label="WPACKET_cleanup",
+                               shape=diamond, style="dotted", ];
+  "UV strlen (362)" [color="#608060", label="strlen", shape=diamond,
+                     style="dotted", ];
+  
+  subgraph cluster_10693 { color="#B028A0"; label="S 10693"; style="bold"; "UV OPENSSL_die (4294)";"UV ossl_assert_int (10693)";
+     };
+  subgraph cluster_10709 { color="#B068A0"; label="S 10709"; style="bold"; "UV codepoint2utf8 (10709)";
+     };
+  subgraph cluster_362 { color="#608060"; label="S 362"; style="bold"; "UV strlen (362)";
+     };
+  subgraph cluster_425 { color="#6020C0"; label="S 425"; style="bold"; "UV strchr (425)";
+     };
+  subgraph cluster_7730 { color="#50D018"; label="S 7730"; style="bold"; "UV WPACKET_init_static_len (7730)";
+     };
+  subgraph cluster_7827 { color="#10F098"; label="S 7827"; style="bold"; "UV WPACKET_put_bytes__ (7827)";
+     };
+  subgraph cluster_7844 { color="#D03018"; label="S 7844"; style="bold"; "UV WPACKET_memcpy (7844)";
+     };
+  subgraph cluster_7895 { color="#90F0B8"; label="S 7895"; style="bold"; "UV WPACKET_cleanup (7895)";
+     };
+  subgraph cluster_7944 { color="#301058"; label="S 7944"; style="bold"; "UV digit_decoded (10708)";"UV is_basic (10707)";"UV adapt (10706)";"UV memmove (336)";"UV ossl_punycode_decode (7944)";
+     };
+  subgraph cluster_7955 { color="#30D098"; label="S 7955"; style="bold"; "UV ossl_a2ulabel (7955)";
+     };
+  
+  "UV ossl_punycode_decode (7944)" -> "UV memmove (336)" [color="#301058", ];
+  "UV ossl_punycode_decode (7944)" -> "UV adapt (10706)" [color="#301058", ];
+  "UV ossl_punycode_decode (7944)" -> "UV is_basic (10707)" [color="#301058", ];
+  "UV ossl_punycode_decode (7944)" -> "UV digit_decoded (10708)" [color="#301058",
+                                                                  ];
+  "UV ossl_a2ulabel (7955)" -> "UV strlen (362)" [color="#30D098", ];
+  "UV ossl_a2ulabel (7955)" -> "UV strchr (425)" [color="#30D098", ];
+  "UV ossl_a2ulabel (7955)" -> "UV WPACKET_init_static_len (7730)" [color="#30D098",
+                                                                    ];
+  "UV ossl_a2ulabel (7955)" -> "UV WPACKET_put_bytes__ (7827)" [color="#30D098",
+                                                                ];
+  "UV ossl_a2ulabel (7955)" -> "UV WPACKET_memcpy (7844)" [color="#30D098", ];
+  "UV ossl_a2ulabel (7955)" -> "UV WPACKET_cleanup (7895)" [color="#30D098", ];
+  "UV ossl_a2ulabel (7955)" -> "UV ossl_punycode_decode (7944)" [color="#30D098",
+                                                                 ];
+  "UV ossl_a2ulabel (7955)" -> "UV ossl_assert_int (10693)" [color="#30D098", ];
+  "UV ossl_a2ulabel (7955)" -> "UV codepoint2utf8 (10709)" [color="#30D098", ];
+  "UV ossl_assert_int (10693)" -> "UV OPENSSL_die (4294)" [color="#B028A0", ];
+  
+  }

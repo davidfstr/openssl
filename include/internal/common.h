@@ -43,6 +43,11 @@
 #ifdef NDEBUG
 #define ossl_assert(x) ossl_likely((x) != 0)
 #else
+/*@ terminates expr;
+    assigns \nothing;
+    exits !expr;
+    ensures expr && \result == expr;
+*/
 __owur static ossl_inline int ossl_assert_int(int expr, const char *exprstr,
     const char *file, int line)
 {

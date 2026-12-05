@@ -1,0 +1,32 @@
+# Don't require /x everywhere:
+# - OpenSSL's .pl files never use the /x regex flag.
+[-RegularExpressions::RequireExtendedFormatting]
+
+# Don't require /s everywhere:
+# - OpenSSL's .pl files rarely use the /s regex flag.
+[-RegularExpressions::RequireDotMatchAnything]
+
+# Don't require /m everywhere:
+# - OpenSSL's perlasm files use the /m regex flag in the /gem idiom.
+# - Elsewhere /m is almost unused.
+[-RegularExpressions::RequireLineBoundaryMatching]
+
+# Don't require q{} for empty strings:
+# - OpenSSL's .pl files use "" (4:1 over '') and never use q{}/qq{}.
+[-ValuesAndExpressions::ProhibitEmptyQuotes]
+
+# Don't require English.pm names for punctuation vars ($!, $/, $?, $^X, ...):
+# - OpenSSL's .pl files use raw punctuation vars universally; "use English"
+#   appears nowhere in the tree.
+[-Variables::ProhibitPunctuationVars]
+
+# Don't require a $VERSION variable:
+# - Only distributed modules should have a $VERSION.
+#   OSSL .pl files are not distributed modules.
+[-Modules::RequireVersionVar]
+
+# Don't forbid postfix if/unless:
+# - OpenSSL's tooling scripts (Configure, util/mkerr.pl, util/dofile.pl, ...)
+#   use postfix if/unless as the standard idiom for single-statement guard
+#   clauses.
+[-ControlStructures::ProhibitPostfixControls]
